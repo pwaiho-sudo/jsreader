@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Science Journal Reader | Choose Your Subject</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f5f5f0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 24px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 500;
+            color: #2c3e2f;
+        }
+
+        .header h1 i { color: #3a7b4b; margin-right: 10px; }
+        .header p { color: #6b7280; margin-top: 6px; font-size: 0.85rem; }
+
+        /* Type Cards */
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        .type-card {
+            background: white;
+            border-radius: 28px;
+            padding: 32px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .type-card:hover { transform: translateY(-4px); border-color: #3a7b4b; box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
+        .type-icon { font-size: 3rem; margin-bottom: 16px; }
+        .type-name { font-size: 1.5rem; font-weight: 600; color: #1f2937; margin-bottom: 8px; }
+        .type-count { font-size: 0.85rem; color: #6b7280; }
+        .type-count i { margin-right: 4px; }
+
+        /* Article Selection */
+        .back-btn {
+            background: none;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #3a7b4b;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+            padding: 8px 0;
+        }
+        .back-btn:hover { color: #2c5e3a; }
+
+        .selected-type-title {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #2c3e2f;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e8f5e9;
+        }
+
+        .article-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .article-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 16px 22px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .article-item:hover { background: #f9fafb; border-color: #3a7b4b; transform: translateX(4px); }
+        .article-icon { font-size: 1.3rem; color: #3a7b4b; }
+        .article-info { flex: 1; }
+        .article-title { font-weight: 500; color: #1f2937; margin-bottom: 4px; font-size: 0.95rem; }
+        .article-type { font-size: 0.7rem; color: #9ca3af; }
+
+        /* ============ COLLAPSIBLE LAYOUT (Option C) ============ */
+        .reader-layout {
+            display: flex;
+            gap: 0;
+            min-height: 85vh;
+            position: relative;
+        }
+
+        /* PDF Panel - takes full width when quiz collapsed */
+        .pdf-panel {
+            flex: 1;
+            background: #e5e7eb;
+            border-radius: 20px;
+            padding: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .pdf-embed-container {
+            width: 100%;
+            height: 75vh;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #d1d5db;
+        }
+
+        .pdf-embed-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Quiz Drawer - slides out from right */
+        .quiz-drawer {
+            width: 380px;
+            background: white;
+            border-radius: 20px;
+            margin-left: 20px;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .quiz-drawer.collapsed {
+            width: 60px;
+            margin-left: 12px;
+        }
+
+        /* Drawer Header with Collapse Button */
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            background: white;
+        }
+
+        .drawer-title {
+            font-weight: 600;
+            color: #2c3e2f;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .collapse-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.15s;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .collapse-btn:hover {
+            background: #f3f4f6;
+            color: #3a7b4b;
+        }
+
+        /* Quiz Content - scrollable */
+        .quiz-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .quiz-drawer.collapsed .drawer-title span,
+        .quiz-drawer.collapsed .quiz-content,
+        .quiz-drawer.collapsed .drawer-header .drawer-title span:not(.drawer-icon) {
+            display: none;
+        }
+
+        .quiz-drawer.collapsed .drawer-header {
+            justify-content: center;
+            padding: 16px 12px;
+        }
+
+        .quiz-drawer.collapsed .drawer-title .drawer-icon {
+            font-size: 1.3rem;
+        }
+
+        /* Quiz Styles - Larger for young students */
+        .quiz-header { margin-bottom: 24px; }
+        .quiz-title { font-size: 1rem; font-weight: 600; color: #2c3e2f; display: flex; align-items: center; gap: 8px; }
+        
+        .progress-bar-bg {
+            background: #e5e7eb;
+            border-radius: 20px;
+            height: 8px;
+            margin-top: 14px;
+            overflow: hidden;
+        }
+        .progress-bar-fill { background: #3a7b4b; height: 100%; width: 0%; transition: width 0.3s ease; }
+        .progress-text { font-size: 0.75rem; color: #6b7280; margin-top: 8px; text-align: right; }
+
+        .question-number {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1f2937;
+            line-height: 1.4;
+            margin-bottom: 24px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .option {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 16px 18px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .option:hover { background: #f3f4f6; border-color: #d1d5db; }
+        .option.disabled { cursor: not-allowed; opacity: 0.7; }
+
+        .option-letter {
+            font-weight: 700;
+            color: #6b7280;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6;
+            border-radius: 50%;
+            font-size: 0.9rem;
+        }
+
+        .option.selected .option-letter { background: #3a7b4b; color: white; }
+        .option.correct-highlight { background: #e8f5e9; border-color: #3a7b4b; }
+        .option.wrong-highlight { background: #fef2f2; border-color: #dc2626; }
+
+        .option-text {
+            flex: 1;
+            font-size: 1rem;
+            font-weight: 450;
+            color: #374151;
+        }
+
+        .feedback-area {
+            background: #f0fdf4;
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 24px;
+            border-left: 5px solid #3a7b4b;
+        }
+        .feedback-wrong { background: #fef2f2; border-left-color: #dc2626; }
+        .feedback-correct { font-weight: 600; margin-bottom: 8px; font-size: 0.95rem; }
+        .feedback-explanation { font-size: 0.85rem; color: #374151; line-height: 1.5; }
+
+        .next-btn {
+            background: #3a7b4b;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 16px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.15s;
+        }
+        .next-btn:hover { background: #2c5e3a; }
+        .next-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+        .results-card { text-align: center; padding: 30px 20px; }
+        .results-score { font-size: 2.5rem; font-weight: 700; color: #3a7b4b; margin: 15px 0; }
+        .restart-btn {
+            background: #3a7b4b;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 28px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .loading-quiz, .welcome-message { text-align: center; padding: 40px; color: #9ca3af; }
+
+        /* Error Fallback */
+        .error-fallback { text-align: center; padding: 40px 20px; }
+        .error-icon { font-size: 3rem; color: #f5b042; margin-bottom: 16px; }
+        .error-message-text { color: #6b7280; margin-bottom: 24px; font-size: 0.9rem; }
+        .fallback-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+        .fallback-btn {
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+        }
+        .fallback-btn-retry { background: #3a7b4b; color: white; }
+        .fallback-btn-skip { background: #f3f4f6; color: #374151; }
+        .reading-mode-message { text-align: center; padding: 40px 20px; color: #3a7b4b; }
+        .reading-mode-message i { font-size: 3rem; margin-bottom: 16px; opacity: 0.7; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 28px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-header { padding: 20px 24px 12px; border-bottom: 1px solid #e5e7eb; }
+        .modal-header h3 { font-size: 1.1rem; font-weight: 600; color: #2c3e2f; }
+        .modal-body { padding: 20px 24px; }
+        .modal-footer { padding: 16px 24px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; }
+        .badge { background: #e8f5e9; color: #3a7b4b; font-size: 0.7rem; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 12px; }
+        .summary-text { font-size: 0.9rem; line-height: 1.6; color: #374151; }
+        .summary-text p { margin-bottom: 10px; }
+        .btn-primary {
+            background: #3a7b4b;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 24px;
+            cursor: pointer;
+        }
+        .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; opacity: 0.6; }
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e5e7eb;
+            border-top-color: #3a7b4b;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 900px) {
+            .container { padding: 16px; }
+            .quiz-drawer { width: 320px; }
+            .quiz-drawer.collapsed { width: 60px; }
+            .question-text { font-size: 1.1rem; }
+            .option { padding: 14px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+    // ============ CONFIGURATION ============
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzX9uxrt4t0_qCyRFAbJTUgCN4r1LtRU4nBHShGpw2rqCeRVDTgum5dMDH8_9GVJofXkQ/exec';
+    const DEEPSEEK_API_KEY = 'sk-8150e91619914ad7a1e9229bff4f845c';
+    const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
+
+    let articles = [];
+    let currentScreen = 'types';
+    let selectedType = null;
+    let selectedArticle = null;
+    
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let userAnswers = [];
+    let quizLocked = false;
+    let currentShuffledOptions = [];
+    let quizGenerationAttempts = 0;
+    let quizSkipped = false;
+    let isDrawerCollapsed = false;
+
+    const app = document.getElementById('app');
+
+    async function fetchArticles() {
+        try {
+            const response = await fetch(APPS_SCRIPT_URL);
+            const data = await response.json();
+            if (data.success && data.data) {
+                articles = data.data;
+                render();
+            } else {
+                app.innerHTML = '<div class="container"><div class="error-message">No articles found</div></div>';
+            }
+        } catch (error) {
+            app.innerHTML = '<div class="container"><div class="error-message">Failed to load articles</div></div>';
+        }
+    }
+
+    function render() {
+        if (currentScreen === 'types') renderTypesScreen();
+        else if (currentScreen === 'articles') renderArticlesScreen();
+        else if (currentScreen === 'reader') renderReaderScreen();
+    }
+
+    function renderTypesScreen() {
+        const typeMap = new Map();
+        articles.forEach(article => {
+            const type = article.Type;
+            if (!typeMap.has(type)) typeMap.set(type, []);
+            typeMap.get(type).push(article);
+        });
+        const typeIcons = { 'Biology': '🧬', 'Physics': '⚛️', 'Chemistry': '🧪', 'Default': '📚' };
+        let typesHtml = '';
+        for (let [type, typeArticles] of typeMap) {
+            const icon = typeIcons[type] || typeIcons.Default;
+            typesHtml += `<div class="type-card" onclick="selectType('${escapeHtml(type)}')">
+                <div class="type-icon">${icon}</div>
+                <div class="type-name">${escapeHtml(type)}</div>
+                <div class="type-count"><i class="fas fa-file-alt"></i> ${typeArticles.length} article${typeArticles.length !== 1 ? 's' : ''}</div>
+            </div>`;
+        }
+        app.innerHTML = `<div class="container"><div class="header"><h1><i class="fas fa-book-open"></i> Science Journal Reader</h1><p>Choose your subject area to begin</p></div><div class="type-grid">${typesHtml}</div></div>`;
+    }
+
+    function renderArticlesScreen() {
+        const typeArticles = articles.filter(a => a.Type === selectedType);
+        let articlesHtml = '';
+        typeArticles.forEach(article => {
+            articlesHtml += `<div class="article-item" onclick="selectArticle('${escapeHtml(article.Title)}')">
+                <div class="article-icon"><i class="fas fa-file-alt"></i></div>
+                <div class="article-info"><div class="article-title">${escapeHtml(article.Title)}</div><div class="article-type">${escapeHtml(article.Type)}</div></div>
+                <div class="article-arrow"><i class="fas fa-chevron-right"></i></div>
+            </div>`;
+        });
+        app.innerHTML = `<div class="container"><button class="back-btn" onclick="goBackToTypes()"><i class="fas fa-arrow-left"></i> Back to Subjects</button>
+            <div class="selected-type-title"><i class="fas fa-folder-open"></i> ${escapeHtml(selectedType)} Articles (${typeArticles.length})</div>
+            <div class="article-list">${articlesHtml}</div></div>`;
+    }
+
+    function renderReaderScreen() {
+        app.innerHTML = `<div class="container">
+            <button class="back-btn" onclick="exitReader()"><i class="fas fa-arrow-left"></i> Back to Articles</button>
+            <div class="reader-layout">
+                <div class="pdf-panel"><div id="pdf-container" class="pdf-embed-container"><div class="welcome-message"><i class="fas fa-spinner fa-pulse"></i> Loading PDF...</div></div></div>
+                <div class="quiz-drawer" id="quizDrawer">
+                    <div class="drawer-header">
+                        <div class="drawer-title"><i class="fas fa-question-circle drawer-icon"></i> <span>Quiz</span></div>
+                        <button class="collapse-btn" id="collapseToggleBtn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="quiz-content" id="quizPanel"><div class="loading-quiz"><i class="fas fa-spinner fa-pulse"></i> Loading quiz...</div></div>
+                </div>
+            </div>
+        </div>`;
+        
+        loadPDF(selectedArticle);
+        setupCollapseButton();
+        showSummaryModal(selectedArticle);
+    }
+
+    function setupCollapseButton() {
+        const collapseBtn = document.getElementById('collapseToggleBtn');
+        const drawer = document.getElementById('quizDrawer');
+        if (collapseBtn) {
+            collapseBtn.onclick = () => {
+                isDrawerCollapsed = !isDrawerCollapsed;
+                if (isDrawerCollapsed) {
+                    drawer.classList.add('collapsed');
+                    collapseBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+                } else {
+                    drawer.classList.remove('collapsed');
+                    collapseBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+                }
+            };
+        }
+    }
+
+    function loadPDF(article) {
+        const pdfUrl = article[" Pdf link"] || article["Pdf link"];
+        let embedUrl = pdfUrl;
+        if (pdfUrl && pdfUrl.includes('drive.google.com')) {
+            const fileIdMatch = pdfUrl.match(/[-\w]{25,}/);
+            if (fileIdMatch) embedUrl = `https://drive.google.com/file/d/${fileIdMatch[0]}/preview?embedded=true&rm=minimal`;
+        }
+        const pdfContainer = document.getElementById('pdf-container');
+        if (pdfContainer) pdfContainer.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; fullscreen" title="${escapeHtml(article.Title)}" style="width:100%; height:100%; border:none;"></iframe>`;
+    }
+
+    async function showSummaryModal(article) {
+        const modalHtml = `<div id="summaryModal" class="modal show"><div class="modal-content"><div class="modal-header"><h3>${escapeHtml(article.Title)}</h3></div>
+            <div class="modal-body" id="modalBody"><div class="loading-quiz"><div class="loading-spinner"></div> Generating simple summary...</div></div>
+            <div class="modal-footer"><button class="btn-primary" id="readFullBtn" disabled><i class="fas fa-spinner fa-pulse"></i> Loading summary...</button></div></div></div>`;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        await generateSummary(article);
+    }
+
+    async function generateSummary(article) {
+        const pdfUrl = article[" Pdf link"] || article["Pdf link"];
+        const modalBody = document.getElementById('modalBody');
+        const readFullBtn = document.getElementById('readFullBtn');
+        const prompt = `Read this science article for kids from this URL: ${pdfUrl}\n\nCreate a simple summary for young learners (age 10-13) at CEFR A2 level.\nRequirements: About 150-200 words, use simple words and short sentences, explain main discovery, start with "🔬 Here's what scientists discovered:", speak directly to student.\n\nArticle title: ${article.Title}\n\nWrite only the summary.`;
+        try {
+            const response = await fetch(DEEPSEEK_API_URL, {
+                method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${DEEPSEEK_API_KEY}` },
+                body: JSON.stringify({ model: 'deepseek-chat', messages: [{ role: 'user', content: prompt }], temperature: 0.7, max_tokens: 800 })
+            });
+            if (!response.ok) throw new Error('API Error');
+            const data = await response.json();
+            const summary = data.choices[0].message.content;
+            modalBody.innerHTML = `<div class="badge"><i class="fas fa-language"></i> A2 Level · Easy English</div><div class="summary-text">${summary.split('\n\n').map(p => `<p>${escapeHtml(p.trim())}</p>`).join('')}</div>`;
+            readFullBtn.disabled = false;
+            readFullBtn.innerHTML = '<i class="fas fa-book-open"></i> Read Full Article';
+            readFullBtn.onclick = () => { closeModal(); readFullArticle(); };
+        } catch (error) {
+            modalBody.innerHTML = `<div class="error-message">Could not generate summary. You can still read the article.</div>`;
+            readFullBtn.disabled = false;
+            readFullBtn.innerHTML = '<i class="fas fa-book-open"></i> Read Full Article';
+            readFullBtn.onclick = () => { closeModal(); readFullArticle(); };
+        }
+    }
+
+    function closeModal() { const modal = document.getElementById('summaryModal'); if (modal) modal.remove(); }
+    
+    function readFullArticle() {
+        closeModal();
+        quizSkipped = false;
+        quizGenerationAttempts = 0;
+        generateQuestionsWithFallback();
+    }
+
+    async function generateQuestionsWithFallback() {
+        quizGenerationAttempts++;
+        const quizPanel = document.getElementById('quizPanel');
+        quizPanel.innerHTML = `<div class="loading-quiz"><i class="fas fa-spinner fa-pulse"></i> Creating questions... (Attempt ${quizGenerationAttempts})</div>`;
+        const success = await attemptGenerateQuestions();
+        if (!success && quizGenerationAttempts < 2) showQuizErrorFallback();
+        else if (!success) showQuizErrorFallback(true);
+    }
+    
+    async function attemptGenerateQuestions() {
+        const pdfUrl = selectedArticle[" Pdf link"] || selectedArticle["Pdf link"];
+        const prompt = `Read this science article for kids: ${pdfUrl}\n\nCreate 5 multiple choice questions based on the MAIN IDEAS.\n\nEach question should test: main discovery, key vocabulary, how it works, why it matters.\n\nFor each: provide question, correct answer, THREE distractors, short explanation.\n\nReturn ONLY valid JSON:\n{"questions": [{"question": "...", "correctAnswer": "...", "distractors": ["...", "...", "..."], "explanation": "..."}]}`;
+        try {
+            const response = await fetch(DEEPSEEK_API_URL, {
+                method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${DEEPSEEK_API_KEY}` },
+                body: JSON.stringify({ model: 'deepseek-chat', messages: [{ role: 'user', content: prompt }], temperature: 0.5, max_tokens: 2000 })
+            });
+            if (!response.ok) throw new Error('API Error');
+            const data = await response.json();
+            const content = data.choices[0].message.content;
+            const jsonMatch = content.match(/\{[\s\S]*\}/);
+            if (!jsonMatch) throw new Error('No JSON');
+            const parsed = JSON.parse(jsonMatch[0]);
+            currentQuestions = parsed.questions;
+            if (!currentQuestions || currentQuestions.length === 0) throw new Error('No questions');
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            quizLocked = false;
+            quizSkipped = false;
+            renderCurrentQuestion();
+            return true;
+        } catch (error) { return false; }
+    }
+    
+    function showQuizErrorFallback(maxAttemptsReached = false) {
+        const quizPanel = document.getElementById('quizPanel');
+        const retryButtonHtml = quizGenerationAttempts < 2 ? `<button class="fallback-btn fallback-btn-retry" onclick="window.retryQuizGeneration()"><i class="fas fa-redo-alt"></i> Retry</button>` : '';
+        quizPanel.innerHTML = `<div class="error-fallback"><div class="error-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="error-message-text">${maxAttemptsReached ? 'Could not generate questions after multiple attempts.' : 'Unable to generate questions.'}</div>
+            <div class="fallback-buttons">${retryButtonHtml}<button class="fallback-btn fallback-btn-skip" onclick="window.skipQuiz()"><i class="fas fa-eye"></i> Skip to Reading</button></div>
+            <div style="margin-top: 20px; font-size: 0.75rem;"><i class="fas fa-info-circle"></i> You can still read the PDF.</div></div>`;
+    }
+    
+    window.retryQuizGeneration = function() { generateQuestionsWithFallback(); };
+    window.skipQuiz = function() {
+        quizSkipped = true;
+        document.getElementById('quizPanel').innerHTML = `<div class="reading-mode-message"><i class="fas fa-book-reader"></i><h3>Reading Mode</h3><p>Enjoy reading the article!</p></div>`;
+    };
+    
+    function shuffleArray(arr) { const shuffled = [...arr]; for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; } return shuffled; }
+    
+    function renderCurrentQuestion() {
+        const quizPanel = document.getElementById('quizPanel');
+        if (!quizPanel || quizSkipped) return;
+        if (currentQuestionIndex >= currentQuestions.length) { renderResults(); return; }
+        const q = currentQuestions[currentQuestionIndex];
+        const allOptions = [q.correctAnswer, ...q.distractors];
+        currentShuffledOptions = shuffleArray(allOptions);
+        const correctIndex = currentShuffledOptions.findIndex(opt => opt === q.correctAnswer);
+        const progressPercent = (currentQuestionIndex / currentQuestions.length) * 100;
+        quizPanel.innerHTML = `<div class="quiz-header"><div class="quiz-title"><i class="fas fa-question-circle"></i> Check Your Understanding</div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${progressPercent}%;"></div></div>
+            <div class="progress-text">Question ${currentQuestionIndex + 1} of ${currentQuestions.length}</div></div>
+            <div class="question-number">📝 QUESTION ${currentQuestionIndex + 1}</div>
+            <div class="question-text">${escapeHtml(q.question)}</div>
+            <div class="options-list" id="optionsList">${currentShuffledOptions.map((opt, idx) => `<div class="option" data-opt-index="${idx}" data-opt-text="${escapeHtml(opt)}"><div class="option-letter">${String.fromCharCode(65 + idx)}</div><div class="option-text">${escapeHtml(opt)}</div></div>`).join('')}</div>
+            <div id="feedbackArea"></div>
+            <button class="next-btn" id="nextBtn" disabled><i class="fas fa-arrow-right"></i> Next Question</button>`;
+        document.querySelectorAll('.option').forEach(opt => { opt.addEventListener('click', () => handleAnswer(opt, correctIndex)); });
+        quizLocked = false;
+    }
+    
+    function handleAnswer(selectedOption, correctIndex) {
+        if (quizLocked) return;
+        const selectedIndex = parseInt(selectedOption.dataset.optIndex);
+        const isCorrect = (selectedIndex === correctIndex);
+        const q = currentQuestions[currentQuestionIndex];
+        document.querySelectorAll('.option').forEach(opt => { opt.classList.add('disabled'); opt.style.pointerEvents = 'none'; });
+        const allOptions = document.querySelectorAll('.option');
+        if (isCorrect) {
+            selectedOption.classList.add('selected', 'correct-highlight');
+            allOptions[correctIndex]?.classList.add('correct-highlight');
+            document.getElementById('feedbackArea').innerHTML = `<div class="feedback-area"><div class="feedback-correct">✅ Correct!</div><div class="feedback-explanation">${escapeHtml(q.explanation || 'Well done!')}</div></div>`;
+            userAnswers.push({ correct: true });
+        } else {
+            selectedOption.classList.add('wrong-highlight');
+            allOptions[correctIndex]?.classList.add('correct-highlight');
+            document.getElementById('feedbackArea').innerHTML = `<div class="feedback-area feedback-wrong"><div class="feedback-correct">❌ That's not right.</div><div class="feedback-explanation">Correct: <strong>${escapeHtml(q.correctAnswer)}</strong><br>${escapeHtml(q.explanation || '')}</div></div>`;
+            userAnswers.push({ correct: false });
+        }
+        const nextBtn = document.getElementById('nextBtn');
+        nextBtn.disabled = false;
+        nextBtn.onclick = () => { currentQuestionIndex++; renderCurrentQuestion(); };
+        quizLocked = true;
+    }
+    
+    function renderResults() {
+        const correctCount = userAnswers.filter(a => a.correct).length;
+        const total = userAnswers.length;
+        const percent = Math.round((correctCount / total) * 100);
+        let message = percent === 100 ? 'Perfect! You really understand the science! 🎉' : percent >= 80 ? 'Great job! You understood most of it! 👍' : 'Good effort! Try reading the article again! 📖';
+        document.getElementById('quizPanel').innerHTML = `<div class="results-card"><i class="fas fa-trophy" style="font-size: 2.5rem; color: #f5b042;"></i><div class="results-score">${correctCount} / ${total}</div><div class="results-message">${message}</div><button class="restart-btn" onclick="window.restartQuiz()"><i class="fas fa-redo-alt"></i> Try Again</button></div>`;
+    }
+    
+    window.restartQuiz = function() { currentQuestionIndex = 0; userAnswers = []; quizLocked = false; renderCurrentQuestion(); };
+    
+    window.selectType = function(type) { selectedType = type; currentScreen = 'articles'; render(); };
+    window.selectArticle = function(title) { selectedArticle = articles.find(a => a.Title === title); currentScreen = 'reader'; render(); };
+    window.goBackToTypes = function() { currentScreen = 'types'; selectedType = null; selectedArticle = null; render(); };
+    window.exitReader = function() { currentScreen = 'articles'; render(); };
+    
+    function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+    
+    fetchArticles();
+</script>
+</body>
+</html>
